@@ -1,0 +1,131 @@
+{
+  "id": "b8485c3e-4847-4b2a-bf75-c226b24d3ca7",
+  "revision": 0,
+  "last_node_id": 2,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "PDWorkspace",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        1120,
+        820
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "project_id",
+          "name": "project_id",
+          "type": "STRING",
+          "widget": {
+            "name": "project_id"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "selected_video",
+          "name": "selected_video",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "asset_json",
+          "name": "asset_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "camera_json",
+          "name": "camera_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "workspace_json",
+          "name": "workspace_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PDWorkspace"
+      },
+      "widgets_values": [
+        "",
+        null,
+        ""
+      ],
+      "widgets_values_named": {
+        "project_id": "",
+        "打开完整工作区": null,
+        "Previs workbench": ""
+      }
+    },
+    {
+      "id": 2,
+      "type": "PDPreviewVideo",
+      "pos": [
+        1600,
+        80
+      ],
+      "size": [
+        600,
+        400
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PDPreviewVideo"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      2,
+      1,
+      0,
+      2,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        30,
+        20
+      ]
+    }
+  },
+  "version": 0.4
+}

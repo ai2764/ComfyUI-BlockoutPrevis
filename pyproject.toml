@@ -1,0 +1,10 @@
+[project]
+name = "comfyui-previs-director"
+version = "0.2.0"
+description = "Staged local-LLM blocking, semantic camera planning and deterministic previs"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.comfy]
+DisplayName = "Blockout Previs"

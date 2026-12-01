@@ -1,0 +1,44 @@
+{
+  "1": {
+    "class_type": "PDReviewLayout",
+    "inputs": {
+      "layout_json": "{\n  \"version\": 1,\n  \"duration\": 10,\n  \"brief\": \"Two role markers pass at different depths and look back.\",\n  \"actors\": [\n    {\n      \"id\": \"mia\",\n      \"color\": \"#ed518c\",\n      \"radius\": 0.26,\n      \"keys\": [\n        {\n          \"t\": 0,\n          \"pos\": [\n            -1.8,\n            -0.5\n          ],\n          \"yaw\": 90\n        },\n        {\n          \"t\": 8,\n          \"pos\": [\n            1.8,\n            -0.5\n          ],\n          \"yaw\": 90\n        },\n        {\n          \"t\": 10,\n          \"pos\": [\n            1.8,\n            -0.5\n          ],\n          \"yaw\": -75\n        }\n      ]\n    },\n    {\n      \"id\": \"tao\",\n      \"color\": \"#35cfd5\",\n      \"radius\": 0.26,\n      \"keys\": [\n        {\n          \"t\": 0,\n          \"pos\": [\n            1.8,\n            0.5\n          ],\n          \"yaw\": -90\n        },\n        {\n          \"t\": 8,\n          \"pos\": [\n            -1.8,\n            0.5\n          ],\n          \"yaw\": -90\n        },\n        {\n          \"t\": 10,\n          \"pos\": [\n            -1.8,\n            0.5\n          ],\n          \"yaw\": 105\n        }\n      ]\n    }\n  ],\n  \"props\": []\n}",
+      "approved_hash": ""
+    }
+  },
+  "2": {
+    "class_type": "PDCompile",
+    "inputs": {
+      "confirmed_layout": [
+        "1",
+        0
+      ],
+      "shots_json": "{\n  \"layout_hash\": \"1b3c1d715abae0175d3ad16d8ca39568abc429c526a195687f48aa69e972ed6d\",\n  \"beats\": [\n    {\n      \"t\": 0,\n      \"target\": \"group\",\n      \"framing\": \"wide\",\n      \"angle\": 0,\n      \"elevation\": 8\n    },\n    {\n      \"t\": 4,\n      \"target\": \"mia\",\n      \"framing\": \"medium\",\n      \"angle\": -90,\n      \"elevation\": 8\n    },\n    {\n      \"t\": 7,\n      \"target\": \"tao\",\n      \"framing\": \"medium\",\n      \"angle\": 90,\n      \"elevation\": 8\n    },\n    {\n      \"t\": 10,\n      \"target\": \"group\",\n      \"framing\": \"wide\",\n      \"angle\": 25,\n      \"elevation\": 20\n    }\n  ]\n}"
+    }
+  },
+  "3": {
+    "class_type": "PDRender",
+    "inputs": {
+      "asset_json": [
+        "2",
+        0
+      ],
+      "camera_json": [
+        "2",
+        1
+      ]
+    }
+  },
+  "4": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "3",
+        0
+      ],
+      "filename_prefix": "previs-director/example",
+      "format": "mp4",
+      "codec": "auto"
+    }
+  }
+}

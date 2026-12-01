@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "duration": 10,
+  "brief": "Two role markers pass at different depths and look back.",
+  "actors": [
+    {
+      "id": "mia",
+      "color": "#ed518c",
+      "radius": 0.26,
+      "keys": [
+        {
+          "t": 0,
+          "pos": [
+            -1.8,
+            -0.5
+          ],
+          "yaw": 90
+        },
+        {
+          "t": 8,
+          "pos": [
+            1.8,
+            -0.5
+          ],
+          "yaw": 90
+        },
+        {
+          "t": 10,
+          "pos": [
+            1.8,
+            -0.5
+          ],
+          "yaw": -75
+        }
+      ]
+    },
+    {
+      "id": "tao",
+      "color": "#35cfd5",
+      "radius": 0.26,
+      "keys": [
+        {
+          "t": 0,
+          "pos": [
+            1.8,
+            0.5
+          ],
+          "yaw": -90
+        },
+        {
+          "t": 8,
+          "pos": [
+            -1.8,
+            0.5
+          ],
+          "yaw": -90
+        },
+        {
+          "t": 10,
+          "pos": [
+            -1.8,
+            0.5
+          ],
+          "yaw": 105
+        }
+      ]
+    }
+  ],
+  "props": []
+}

@@ -1,0 +1,113 @@
+{
+  "1": {
+    "class_type": "PDLLMConfig",
+    "inputs": {
+      "base_url": "http://127.0.0.1:1234/v1",
+      "text_model": "your-model",
+      "vision_model": "your-model",
+      "api_key_env": "",
+      "timeout_s": 180
+    }
+  },
+  "2": {
+    "class_type": "PDPlanLayout",
+    "inputs": {
+      "llm_config": [
+        "1",
+        0
+      ],
+      "rough_shot": "Two people, Mia and Tao, approach, pass at different depths without touching and look back.",
+      "duration": 10,
+      "attempt": 0,
+      "scene_catalog": [
+        "10",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "PDReviewLayout",
+    "inputs": {
+      "layout_json": [
+        "2",
+        0
+      ],
+      "approved_hash": ""
+    }
+  },
+  "4": {
+    "class_type": "PDPlanCamera",
+    "inputs": {
+      "llm_config": [
+        "1",
+        0
+      ],
+      "confirmed_layout": [
+        "3",
+        0
+      ],
+      "camera_brief": "Start wide on both people, move to Mia, then Tao, finish wide.",
+      "attempt": 0
+    }
+  },
+  "5": {
+    "class_type": "PDCompile",
+    "inputs": {
+      "confirmed_layout": [
+        "3",
+        0
+      ],
+      "shots_json": [
+        "4",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "PDRender",
+    "inputs": {
+      "asset_json": [
+        "5",
+        0
+      ],
+      "camera_json": [
+        "5",
+        1
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "6",
+        0
+      ],
+      "filename_prefix": "previs-director/llm",
+      "format": "mp4",
+      "codec": "auto"
+    }
+  },
+  "9": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "courtyard.png"
+    }
+  },
+  "10": {
+    "class_type": "PDExtractScene",
+    "inputs": {
+      "llm_config": [
+        "1",
+        0
+      ],
+      "image": [
+        "9",
+        0
+      ],
+      "scene_id": "courtyard",
+      "requirements": "Preserve the rockery opening, open jar, tree and three-door building.",
+      "attempt": 0
+    }
+  }
+}

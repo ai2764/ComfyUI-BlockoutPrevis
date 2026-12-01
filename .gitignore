@@ -1,0 +1,29 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+runs/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Tool caches and generated packages
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local media, logs and agent attachments
+*.log
+output/
+artifacts/
+.codex-attachments/
+.codex-remote-attachments/
+.DS_Store
+Thumbs.db

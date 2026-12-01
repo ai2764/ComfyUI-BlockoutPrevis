@@ -1,0 +1,33 @@
+{
+  "layout_hash": "1b3c1d715abae0175d3ad16d8ca39568abc429c526a195687f48aa69e972ed6d",
+  "beats": [
+    {
+      "t": 0,
+      "target": "group",
+      "framing": "wide",
+      "angle": 0,
+      "elevation": 8
+    },
+    {
+      "t": 4,
+      "target": "mia",
+      "framing": "medium",
+      "angle": -90,
+      "elevation": 8
+    },
+    {
+      "t": 7,
+      "target": "tao",
+      "framing": "medium",
+      "angle": 90,
+      "elevation": 8
+    },
+    {
+      "t": 10,
+      "target": "group",
+      "framing": "wide",
+      "angle": 25,
+      "elevation": 20
+    }
+  ]
+}

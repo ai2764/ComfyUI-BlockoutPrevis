@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "scene_id": "courtyard",
+  "anchors": [
+    {
+      "id": "rockery",
+      "kind": "rockery",
+      "color": "#a8a8a8",
+      "pos": [
+        -4.5,
+        2.0
+      ],
+      "size": [
+        2.5,
+        3.5,
+        2.0
+      ],
+      "yaw": 0,
+      "evidence": "Tall, porous grey stone formation on the left with visible holes and asymmetric openings.",
+      "cues": [
+        "porous",
+        "grey",
+        "tall",
+        "asymmetric opening"
+      ],
+      "confidence": "high",
+      "geometry_basis": "estimated"
+    },
+    {
+      "id": "building",
+      "kind": "facade",
+      "color": "#f0f0f0",
+      "pos": [
+        0.0,
+        -4.0
+      ],
+      "size": [
+        10.0,
+        4.0,
+        3.0
+      ],
+      "yaw": 0,
+      "evidence": "White wall structure with a dark tiled roof and three distinct dark wooden doors.",
+      "cues": [
+        "white wall",
+        "dark roof",
+        "three doors"
+      ],
+      "confidence": "high",
+      "geometry_basis": "estimated"
+    },
+    {
+      "id": "tree",
+      "kind": "tree",
+      "color": "#4a7c3f",
+      "pos": [
+        3.5,
+        -1.5
+      ],
+      "size": [
+        3.0,
+        4.0,
+        3.0
+      ],
+      "yaw": 0,
+      "evidence": "Leafy tree with a visible trunk and green canopy on the right side of the courtyard.",
+      "cues": [
+        "green leaves",
+        "brown trunk",
+        "canopy"
+      ],
+      "confidence": "high",
+      "geometry_basis": "estimated"
+    },
+    {
+      "id": "jar",
+      "kind": "jar",
+      "color": "#5c4033",
+      "pos": [
+        4.5,
+        2.5
+      ],
+      "size": [
+        1.2,
+        1.0,
+        1.2
+      ],
+      "yaw": 0,
+      "evidence": "Large brown ceramic vessel in the foreground right with a hollow mouth.",
+      "cues": [
+        "brown",
+        "ceramic",
+        "hollow mouth"
+      ],
+      "confidence": "high",
+      "geometry_basis": "estimated"
+    }
+  ]
+}

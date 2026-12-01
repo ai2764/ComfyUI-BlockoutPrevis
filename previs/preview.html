@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Blockout Previs</title>
+<style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+import * as T from "/three.module.js";
+
+const vector = coordinates => new T.Vector3(...coordinates);
+
+window.initPrevis = ({asset, camera: plan}) => {
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x263240);
+  const animated = [];
+  for (const {shape, pos, size: [x, y, z], color, motion, rotation} of asset.parts) {
+    let geometry;
+    if (shape === "wheel") {
+      geometry = new T.CylinderGeometry(y / 2, y / 2, x, 24);
+      geometry.rotateZ(Math.PI / 2);
+    } else if (shape === "sphere") {
+      geometry = new T.SphereGeometry(0.5, 24, 16);
+      geometry.scale(x, y, z);
+    } else {
+      geometry = new T.BoxGeometry(x, y, z);
+    }
+    const part = new T.Mesh(geometry, new T.MeshStandardMaterial({color, roughness: 0.65}));
+    part.position.copy(vector(pos));
+    if (rotation) part.rotation.set(...rotation);
+    scene.add(part);
+    if (motion !== undefined) {
+      if (!Array.isArray(motion) || motion.length < 2 || motion.length > 345) {
+        throw new Error("A moving part needs 2 to 345 pose keys.");
+      }
+      const boundedVector = value => Array.isArray(value) && value.length === 3
+        && value.every(n => Number.isFinite(n) && Math.abs(n) <= 30);
+      const poses = motion.map(([time, position, rotation], index) => {
+        if (!Number.isFinite(time) || time < 0 || time > 14.3
+          || (index > 0 && time <= motion[index - 1][0])
+          || !boundedVector(position) || !boundedVector(rotation)) {
+          throw new Error("Motion keys require increasing times and finite poses within bounds.");
+        }
+        return {time, position: vector(position), rotation: new T.Quaternion().setFromEuler(new T.Euler(...rotation))};
+      });
+      animated.push({part, poses});
+    }
+  }
+
+  const floor = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({color: 0x465361}));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.015;
+  const keyLight = new T.DirectionalLight(0xffeed8, 2);
+  keyLight.position.set(3, 6, 5);
+  scene.add(floor, keyLight, new T.HemisphereLight(0xf3f7ff, 0x586272, 2));
+
+  const width = 640, height = 360;
+  const renderer = new T.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+  renderer.setSize(width, height);
+  document.body.append(renderer.domElement);
+  const capture = new OffscreenCanvas(width, height).getContext("2d", {willReadFrequently: true});
+  const camera = new T.PerspectiveCamera(43, width / height, 0.035, plan.far ?? 100);
+  const keys = plan.keys.map(({t, pos, target}) => ({t, pos: vector(pos), target: vector(target)}));
+  const cameraPath = plan.smoothPath === true && keys.length > 2
+    ? new T.CatmullRomCurve3(keys.map(key => key.pos)) : null;
+  const targetPath = cameraPath
+    ? new T.CatmullRomCurve3(keys.map(key => key.target), false, "catmullrom") : null;
+  window.frameAt = time => {
+    const next = keys.findIndex(({t}) => t > time);
+    const index = next < 0 ? keys.length - 2 : next - 1;
+    const a = keys[index], b = keys[index + 1];
+    const u = (time - a.t) / (b.t - a.t);
+    const eased = u * u * (3 - 2 * u);
+    if (cameraPath) {
+      const progress = T.MathUtils.clamp((index + u) / (keys.length - 1), 0, 1);
+      cameraPath.getPoint(progress, camera.position);
+      camera.lookAt(targetPath.getPoint(progress));
+    } else {
+      camera.position.copy(a.pos).lerp(b.pos, eased);
+      camera.lookAt(a.target.clone().lerp(b.target, eased));
+    }
+    for (const {part, poses} of animated) {
+      const after = poses.findIndex(pose => pose.time > time);
+      const end = after === -1 ? poses.length - 1 : Math.max(1, after);
+      const startPose = poses[end - 1], endPose = poses[end];
+      const alpha = T.MathUtils.clamp((time - startPose.time) / (endPose.time - startPose.time), 0, 1);
+      part.position.lerpVectors(startPose.position, endPose.position, alpha);
+      part.quaternion.slerpQuaternions(startPose.rotation, endPose.rotation, alpha);
+    }
+    renderer.render(scene, camera);
+    capture.drawImage(renderer.domElement, 0, 0);
+    const rgba = capture.getImageData(0, 0, width, height).data;
+    const rgb = new Uint8Array(width * height * 3);
+    for (let source = 0, dest = 0; source < rgba.length; source += 4) {
+      rgb[dest++] = rgba[source];
+      rgb[dest++] = rgba[source + 1];
+      rgb[dest++] = rgba[source + 2];
+    }
+    let binary = "";
+    for (let offset = 0; offset < rgb.length; offset += 32768) {
+      binary += String.fromCharCode(...rgb.subarray(offset, offset + 32768));
+    }
+    return btoa(binary);
+  };
+};
+</script>
+</html>
