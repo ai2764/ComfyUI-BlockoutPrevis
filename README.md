@@ -4,6 +4,8 @@ Local-LLM asset authoring, 3D blocking and camera previs for ComfyUI. Inspect pr
 
 This is an experimental ComfyUI custom node package. The workbench UI currently uses Chinese and English labels.
 
+[Download the source preview and demo cases](https://github.com/ai2764/ComfyUI-BlockoutPrevis/releases/tag/v0.2.0-preview.20261201). License selection is pending.
+
 ## Requirements
 
 - Python 3.10+ and a ComfyUI installation supporting native VIDEO nodes.
@@ -13,7 +15,11 @@ This is an experimental ComfyUI custom node package. The workbench UI currently 
 
 ## Install
 
-1. Place this repository in `ComfyUI/custom_nodes/ComfyUI-PrevisDirector`.
+1. Extract the source ZIP into `ComfyUI/custom_nodes/ComfyUI-BlockoutPrevis`, or clone it there:
+
+   ```sh
+   git clone https://github.com/ai2764/ComfyUI-BlockoutPrevis.git ComfyUI/custom_nodes/ComfyUI-BlockoutPrevis
+   ```
 2. In this repository's `previs` directory run:
 
    ```sh

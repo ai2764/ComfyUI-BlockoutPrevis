@@ -10,7 +10,7 @@
 - [ ] Scan the full Git history before making an existing repository public. Working-tree cleanup does not remove historical data. Coordinate any necessary history rewrite separately.
 - [ ] Replace machine-specific internal notes with public documentation as needed. Historical design/verification notes under docs/superpowers are development records, not installation instructions.
 
-No remote repository or release is configured by this cleanup.
+The public preview is exported from an explicit file allowlist without the development Git history. See the repository Releases page for source and demo-case downloads.
 
 ## Cleanup verification (2026-12-01)
 
