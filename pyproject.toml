@@ -3,8 +3,14 @@ name = "comfyui-previs-director"
 version = "0.2.0"
 description = "Staged local-LLM blocking, semantic camera planning and deterministic previs"
 readme = "README.md"
+license = { file = "LICENSE" }
+classifiers = ["License :: OSI Approved :: MIT License"]
 requires-python = ">=3.10"
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/ai2764/ComfyUI-BlockoutPrevis"
+Issues = "https://github.com/ai2764/ComfyUI-BlockoutPrevis/issues"
 
 [tool.comfy]
 DisplayName = "Blockout Previs"

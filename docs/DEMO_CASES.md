@@ -1,4 +1,4 @@
-# Blockout Previs demo cases — standalone source preview
+# Blockout Previs demo cases — v0.2.0 standalone release
 
 Two reusable cases from the demo: Qwen-authored motorcycle arrival (6 s), and an agent-operated camera orbit/push (12 s). Includes three shared reference images, selected projects, original guides, baked proxy/camera JSON, accepted prompts, UI preview workflows and separate H3 API workflows. H3 reference results contain video only.
 
@@ -44,4 +44,4 @@ Compare both sources from frame zero at 24 fps and 1x, with no flips, offsets or
 
 No voice reference, narration, raw model response/reasoning, credentials, real endpoint, full runs or weights are supplied. Working prompt sections are included for reuse. Config values are placeholders; accepted-prompt context fingerprints were explicitly migrated while prompt text, geometry, camera samples and guide bytes stayed unchanged.
 
-License selection is pending the owner's decision. This is a source/example preview without a selected license grant. Reference-image and model rights require separate review. Do not label it MIT/Apache/GPL until the owner selects a license.
+Case scripts, authored documentation, workflow/project JSON, proxy/camera plans and prompt text are licensed under MIT; see LICENSE. Original procedural guides use the same grant to the extent of rights held by the owner. Generated reference images and historical H3 output evidence are documented separately in MEDIA_NOTICE.md; provider/model terms and third-party rights are not replaced by the source-code MIT grant.

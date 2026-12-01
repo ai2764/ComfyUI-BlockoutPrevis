@@ -4,7 +4,7 @@ Local-LLM asset authoring, 3D blocking and camera previs for ComfyUI. Inspect pr
 
 This is an experimental ComfyUI custom node package. The workbench UI currently uses Chinese and English labels.
 
-[Download the source preview and demo cases](https://github.com/ai2764/ComfyUI-BlockoutPrevis/releases/tag/v0.2.0-preview.20261201). License selection is pending.
+[Download v0.2.0 source and demo cases](https://github.com/ai2764/ComfyUI-BlockoutPrevis/releases/tag/v0.2.0). Source code is licensed under [MIT](LICENSE).
 
 ## Requirements
 
@@ -77,6 +77,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and validation guidance 
 
 ## Demo case source package
 
-A separate demo-cases ZIP accompanies this source preview: Qwen-authored motorcycle arrival and agent-operated manual-camera orbit/push. It contains references, saved projects, original guides, geometry/camera JSON and standalone workflows. See [the case guide](docs/DEMO_CASES.md). H3 reference results are video-only; the guide-following deviations are documented. No LLM/H3 rerun is needed to inspect the saved cases.
+A separate demo-cases ZIP accompanies this release: Qwen-authored motorcycle arrival and agent-operated manual-camera orbit/push. It contains references, saved projects, original guides, geometry/camera JSON and standalone workflows. See [the case guide](docs/DEMO_CASES.md). H3 reference results are video-only; the guide-following deviations are documented. No LLM/H3 rerun is needed to inspect the saved cases.
 
-License selection is pending. This is a source preview; see [NOTICE.md](NOTICE.md). Models, binaries and their licenses are separate.
+Source code is licensed under [MIT](LICENSE). Case scripts/workflows/plans use MIT; generated reference images and historical H3 media have separate provenance and rights notes. See [NOTICE.md](NOTICE.md). Models, binaries and their licenses remain separate.
