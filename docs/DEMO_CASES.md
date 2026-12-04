@@ -1,4 +1,4 @@
-# Blockout Previs demo cases — v0.2.0 standalone release
+# Blockout Previs demo cases — v0.2.1 standalone release
 
 Two reusable cases from the demo: Qwen-authored motorcycle arrival (6 s), and an agent-operated camera orbit/push (12 s). Includes three shared reference images, selected projects, original guides, baked proxy/camera JSON, accepted prompts, UI preview workflows and separate H3 API workflows. H3 reference results contain video only.
 

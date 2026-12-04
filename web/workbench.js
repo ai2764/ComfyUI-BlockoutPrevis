@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mediaURL = file => '/view?' + new URLSearchParams(file);
 const inputURL = name => mediaURL({filename:name.split('/').at(-1),subfolder:name.includes('/')?name.split('/').slice(0,-1).join('/'):'',type:'input'});
-const kinds = {person:'人物',prop:'道具',scene:'场景'};
+const kinds = {person:'Person',prop:'Prop',scene:'Scene'};
 let project, focusAsset, previewVersion, viewTakeId, lastRough, lastDuration;
 let working = false, uploading = false, polling = false;
 const drafts = new Map();
@@ -40,24 +40,24 @@ function preview() {
  const a=focused(), target=$('versionControls');
  $('faceSection').hidden=!a||a.type!=='person'||!project.features?.face_references;
  $('referenceImage').hidden=!a;
- if(!a) { sendPreview('viewer'); $('previewTitle').textContent='粗模预览'; target.innerHTML='<p class="empty">上传一张图片，开始制作资产。</p>';return; }
- $('referenceThumb').src=inputURL(a.image); $('previewTitle').textContent=a.label+' · 粗模';
- $('referenceCaption').textContent=a.type==='person'?(a.face_image?'服装与发型 · 点击放大':'Combined character sheet · face views above, full body below'):'原始参考图 · 点击放大';
+ if(!a) { sendPreview('viewer'); $('previewTitle').textContent='Blockout Preview'; target.innerHTML='<p class="empty">Upload an image to create an asset.</p>';return; }
+ $('referenceThumb').src=inputURL(a.image); $('previewTitle').textContent=a.label+' · Blockout';
+ $('referenceCaption').textContent=a.type==='person'?(a.face_image?'Wardrobe & Hair · Click to enlarge':'Combined character sheet · face views above, full body below'):'Original reference · Click to enlarge';
  $('faceImage').hidden=$('removeFace').hidden=!a.face_image;
  if(a.face_image)$('faceThumb').src=inputURL(a.face_image);
  const v=a.versions.find(v=>v.id===previewVersion)||selected(a)||a.versions.at(-1);
  if(!v) {
   sendPreview('viewer'); previewVersion=null;
-  target.innerHTML=`<p class="hint">${a.type==='person'?'Use one combined sheet: face views above, full-body views below. Default proxy: box body, sphere head, eyes/nose for facing; optional directions can change proportions.':'一次读图，同时产出描述与粗模。'}</p><label>建模要求（可选）<input id="initialModelHint" value="${esc(drafts.get(a.id+':initial')?.hint||'')}" placeholder="${a.type==='person'?'例如：身高 2.4 米、身体更宽、头部更大':'Keep the main shapes, supports and spatial relationships'}"></label><button id="analyseModel" class="primary">读图生成描述与粗模</button>`;
+  target.innerHTML=`<p class="hint">${a.type==='person'?'Use one combined sheet: face views above, full-body views below. Default proxy: box body, sphere head, eyes/nose for facing; optional directions can change proportions.':'One image analysis produces both a description and a blockout.'}</p><label>Modeling Directions (Optional)<input id="initialModelHint" value="${esc(drafts.get(a.id+':initial')?.hint||'')}" placeholder="${a.type==='person'?'For example: 2.4 m tall, wider body, larger head':'Keep the main shapes, supports and spatial relationships'}"></label><button id="analyseModel" class="primary">Analyze Image: Description & Blockout</button>`;
   $('analyseModel').onclick=()=>action('analyse',{asset_id:a.id,hint:$('initialModelHint')?.value||''});return;
  }
  previewVersion=v.id; sendPreview('viewer',v.model);
  const number=a.versions.indexOf(v)+1, approved=a.versions.findIndex(x=>x.id===a.approved_version), draft=drafts.get(a.id+':'+v.id)||{};
- const timing=v.timing?((v.timing.total_ms||v.timing.llm_ms||0)/1000).toFixed(1)+' 秒':'';
- target.innerHTML=`<div class="versionActions"><select id="versions" aria-label="粗模版本">${a.versions.map((x,i)=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>版本 ${i+1}${x.id===a.approved_version?' · 实际选用':''}${x.id===v.id?' · 正在查看':''}</option>`).join('')}</select><button id="choose" class="primary">${v.id===a.approved_version?'此版本已选用':'选用此版本'}</button></div>
- <p class="versionState">正在查看 v${number} · 实际选用：${approved<0?'尚未确认':'v'+(approved+1)}${timing?' · 本版生成 '+timing:''}</p>
- <div class="row"><input id="modelHint" placeholder="${a.type==='person'?'例如：保持身高，头部改大一点':'调整粗模，如：门再高一点'}" aria-label="粗模修改要求" value="${esc(draft.hint||'')}"><button id="retryModel">按要求修改粗模</button></div><p class="hint">${a.type==='person'?'默认方块人，可按要求改变比例；人物 ID、角色颜色和正面方向保持绑定。':'重试复用本版读图结果。'}生成新版本，预览满意后再选用。</p>
- <details id="assetAdvanced" ${draft.open?'open':''}><summary>描述与重新读图</summary><label>资产描述<textarea id="description" rows="3">${esc(draft.description??v.description)}</textarea></label><div class="row"><button id="saveDescription">保存描述为新版本并选用</button><button id="analyseModel">重新读图生成</button></div></details>`;
+ const timing=v.timing?((v.timing.total_ms||v.timing.llm_ms||0)/1000).toFixed(1)+' s':'';
+ target.innerHTML=`<div class="versionActions"><select id="versions" aria-label="Blockout Version">${a.versions.map((x,i)=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>Version ${i+1}${x.id===a.approved_version?' · In use':''}${x.id===v.id?' · Viewing':''}</option>`).join('')}</select><button id="choose" class="primary">${v.id===a.approved_version?'This Version Is in Use':'Use This Version'}</button></div>
+ <p class="versionState">Viewing v${number} · In use: ${approved<0?'Not approved':'v'+(approved+1)}${timing?' · Generated in '+timing:''}</p>
+ <div class="row"><input id="modelHint" placeholder="${a.type==='person'?'For example: keep the height and enlarge the head':'For example: make the door taller'}" aria-label="Blockout Revision Directions" value="${esc(draft.hint||'')}"><button id="retryModel">Revise Blockout</button></div><p class="hint">${a.type==='person'?'The default box person supports proportion changes; identity, role color and forward direction stay bound. ':'Retry reuses the image analysis for this version. '}A new version is created. Inspect it before selecting it.</p>
+ <details id="assetAdvanced" ${draft.open?'open':''}><summary>Description & Image Reanalysis</summary><label>Asset Description<textarea id="description" rows="3">${esc(draft.description??v.description)}</textarea></label><div class="row"><button id="saveDescription">Save Description as New Version and Use</button><button id="analyseModel">Analyze Image Again</button></div></details>`;
  $('versions').onchange=e=>{rememberDraft();previewVersion=e.target.value;preview();readiness();};
  $('choose').onclick=()=>action('select',{asset_id:a.id,version_id:v.id});
  if($('retryModel'))$('retryModel').onclick=()=>action('retry',{asset_id:a.id,version_id:v.id,hint:$('modelHint').value});
@@ -69,7 +69,7 @@ function showTake(id) {
  sendPreview('previsViewer',t?.asset||{parts:[]},t?.camera,t?.id);
  $('report').textContent=t?JSON.stringify({intent:t.intent,validation:t.report},null,2):'';
  const i=project.takes.indexOf(t)+1;
- $('takeState').textContent=!t?'尚无预演。左侧描述镜头后生成。':t.id===project.selected_take?`正在查看预演 ${i} · 实际选用同一版本${project.take_current?'':' · 输入已变化，需重新生成'}`:`正在查看历史预演 ${i}，尚未选用。选用会恢复它的描述、时长和资产版本。`;
+ $('takeState').textContent=!t?'No previs yet. Describe the shot on the left, then generate it.':t.id===project.selected_take?`Viewing take ${i} · The same version is in use${project.take_current?'':' · Inputs changed; generate again'}`:`Viewing historical take ${i}. Not in use. Selecting it restores its description, duration and asset versions.`;
  readiness();
 }
 function readiness() {
@@ -77,24 +77,24 @@ function readiness() {
  const updated=!!project.features?.single_description;
  const active=project.assets.filter(a=>a.enabled), count=active.filter(a=>a.approved_version===a.selected_version&&a.approved_version).length;
  const ready=assetsReady(), t=current(), readyVideo=!!t&&project.take_current&&!dirty()&&!busy();
- $('assetsSummary').textContent=count+' / '+active.length+' 个启用资产已确认';
- $('previsSummary').textContent=project.takes.length+' 个预演'+(t?' · 选用 '+(project.takes.indexOf(t)+1):'');
- $('assetReadiness').textContent=ready?'资产已确认，可以描述镜头。':'Choose a version for each enabled asset. A scene or prop can be used without people.';
- $('assetCount').textContent=project.assets.length+' 个';
- $('draftState').textContent=dirty()?'有未保存修改。点击「生成预演」后保存；当前视频仍对应旧输入。':'每次读取当前完整描述。修改文字后再次生成即可。';
+ $('assetsSummary').textContent=count+' / '+active.length+' active assets approved';
+ $('previsSummary').textContent=project.takes.length+' previs takes'+(t?' · Selected '+(project.takes.indexOf(t)+1):'');
+ $('assetReadiness').textContent=ready?'Assets approved. You can describe the shot.':'Choose a version for each enabled asset. A scene or prop can be used without people.';
+ $('assetCount').textContent=project.assets.length+' items';
+ $('draftState').textContent=dirty()?'Unsaved changes. Generate Previs saves them; the current video still uses the previous inputs.':'Each run reads the full current description. Edit the text and generate again.';
  $('draftState').classList.toggle('warning',dirty());
 
- $('previsReadiness').textContent=readyVideo?'当前预演可输出。':'确认输入并生成当前预演后输出。';
- $('outputState').textContent=readyVideo?'预演已就绪，可以生成提示词。':busy()?'任务进行中，等待完成。':dirty()?'镜头输入尚未保存；下游仍会读取此前保存的版本，请先生成新预演。':'当前输入没有对应的已选预演，请先生成当前预演。';
+ $('previsReadiness').textContent=readyVideo?'The current previs is ready for output.':'Confirm the inputs and generate a current previs before output.';
+ $('outputState').textContent=readyVideo?'Previs ready. You can generate a prompt.':busy()?'A task is running. Wait for it to finish.':dirty()?'Shot edits are unsaved; downstream nodes still read the saved version. Generate a new previs first.':'No selected previs matches the current inputs. Generate a current take first.';
  $('outputState').classList.toggle('warning',!readyVideo);
- $('outputTake').textContent=t?`预演 ${project.takes.indexOf(t)+1} · ${t.layout.duration} 秒 · 24 fps`:'尚未选用预演';
+ $('outputTake').textContent=t?`Take ${project.takes.indexOf(t)+1} · ${t.layout.duration} s · 24 fps`:'No previs selected';
  const refs=[];
- for(const a of active){refs.push({name:a.label,purpose:a.type==='person'&&a.face_image?'服装与发型':kinds[a.type]+'外观'});if(a.type==='person'&&a.face_image)refs.push({name:a.label,purpose:'五官身份 · 同一人物'});}
+ for(const a of active){refs.push({name:a.label,purpose:a.type==='person'&&a.face_image?'Wardrobe & Hair':kinds[a.type]+' Appearance'});if(a.type==='person'&&a.face_image)refs.push({name:a.label,purpose:'Facial Identity · Same Person'});}
  $('pictureList').innerHTML=refs.map((r,i)=>`<li>Picture ${i+1} · ${esc(r.name)}<small>${r.purpose}</small></li>`).join('');
- $('pictureLimit').textContent=refs.length>9?'参考图超过 H3 的 9 张上限，请减少启用资产或头像参考。':refs.length+' / 9 张参考图。新增头像会改变后续 Picture 编号，请核对接线。';
+ $('pictureLimit').textContent=refs.length>9?'More than nine H3 Picture references. Disable assets or remove separate face references.':refs.length+' / 9 Picture references. Adding a face reference changes subsequent Picture numbers; check the connections.';
  $('pictureLimit').classList.toggle('warning',refs.length>9);
- if(readyVideo&&refs.length>9){$('outputState').textContent='视频已就绪，可下载；H3 参考图超过 9 张，请先减少参考。';$('outputState').classList.add('warning');}
- if(readyVideo&&(t.shots?.beats?.length||0)<2){$('outputState').textContent='视频已就绪，可下载或连接引导分支；此导入预演缺少镜头节拍。使用 H3 Prompt & References 前，请重新生成预演。';$('outputState').classList.add('warning');}
+ if(readyVideo&&refs.length>9){$('outputState').textContent='Video ready to download. H3 has more than nine Picture references; reduce them first.';$('outputState').classList.add('warning');}
+ if(readyVideo&&(t.shots?.beats?.length||0)<2){$('outputState').textContent='Video ready to download or connect as a guide. This imported take has no shot beats. Generate a new take before using H3 Prompt & References.';$('outputState').classList.add('warning');}
  $('download').hidden=!readyVideo;
  if(readyVideo){$('download').href=mediaURL(t.file);$('download').download=t.file.filename;}else $('download').removeAttribute('href');
  for(const id of ['saveConfig','upload','faceUpload','removeFace','generate','chooseTake','choose','retryModel','analyseModel','saveDescription','rough','duration','shared_gpu','unload_url'])if($(id))$(id).disabled=busy()||!updated;
@@ -116,14 +116,14 @@ function render(showStatus=true) {
  if(lastRough===undefined||$('rough').value===lastRough)$('rough').value=descriptionOf(project);
  if(lastDuration===undefined||Number($('duration').value)===Number(lastDuration))$('duration').value=project.duration||10;
  lastRough=descriptionOf(project);lastDuration=project.duration;
- $('assetList').innerHTML=project.assets.length?project.assets.map(a=>`<article class="card ${a.id===focusAsset?'active':''}" data-id="${a.id}"><img src="${esc(inputURL(a.image))}" alt="${esc(a.label)}"><label><input class="enable" type="checkbox" ${a.enabled?'checked':''}>${esc(a.label)}</label><small>${kinds[a.type]} · ${a.approved_version?'已确认':'待确认'}</small><button class="inspect">${a.id===focusAsset?'正在查看':'查看资产'}</button></article>`).join(''):'<p class="empty">上传人物、场景或道具图片，建立这一镜的资产。</p>';
+ $('assetList').innerHTML=project.assets.length?project.assets.map(a=>`<article class="card ${a.id===focusAsset?'active':''}" data-id="${a.id}"><img src="${esc(inputURL(a.image))}" alt="${esc(a.label)}"><label><input class="enable" type="checkbox" ${a.enabled?'checked':''}>${esc(a.label)}</label><small>${kinds[a.type]} · ${a.approved_version?'Approved':'Needs approval'}</small><button class="inspect">${a.id===focusAsset?'Viewing':'Inspect Asset'}</button></article>`).join(''):'<p class="empty">Upload person, scene or prop images to create assets for this shot.</p>';
  $('assetList').querySelectorAll('.card').forEach(card=>{card.querySelector('.inspect').onclick=()=>{rememberDraft();focusAsset=card.dataset.id;previewVersion=null;render();};card.querySelector('.enable').onchange=e=>action('enable',{asset_id:card.dataset.id,enabled:e.target.checked});});
  preview();
 
  const id=project.takes.some(t=>t.id===viewTakeId)?viewTakeId:project.selected_take;
- $('takeList').innerHTML=project.takes.length?project.takes.map((t,i)=>`<option value="${t.id}" ${t.id===id?'selected':''}>预演 ${i+1}${t.id===project.selected_take?' · 实际选用':''}</option>`).join(''):'<option value="">暂无预演</option>';
+ $('takeList').innerHTML=project.takes.length?project.takes.map((t,i)=>`<option value="${t.id}" ${t.id===id?'selected':''}>Take ${i+1}${t.id===project.selected_take?' · In use':''}</option>`).join(''):'<option value="">No previs takes</option>';
  showTake(id);
- if(showStatus){const j=project.job,updated=!!project.features?.single_description;status(!updated?'新版界面需要更新后的后端，请使用已加载新版节点的 ComfyUI 实例。':j?.status==='error'?j.error:j?.status==='running'?j.phase+'…':'先确认粗模，再生成镜头预演，满意后在下方写词并提交。',!updated||j?.status==='error');}
+ if(showStatus){const j=project.job,updated=!!project.features?.single_description;status(!updated?'This UI needs the updated backend. Restart your ComfyUI instance after updating the node.':j?.status==='error'?j.error:j?.status==='running'?j.phase+'…':'Approve blockouts, generate and review previs, then write a prompt and submit below.',!updated||j?.status==='error');}
  parent.postMessage({type:'pd-project',id:project.id},location.origin);
 }
 async function action(op, body={}) {
@@ -155,7 +155,7 @@ async function poll(op, assetId) {
 async function uploadFile(file) {
  const form=new FormData();form.append('image',file);form.append('type','input');form.append('overwrite','false');
  const r=await fetch('/upload/image',{method:'POST',body:form});const value=await r.json();
- if(!r.ok)throw Error(value.error||'图片上传失败');return value.subfolder?value.subfolder+'/'+value.name:value.name;
+ if(!r.ok)throw Error(value.error||'Image upload failed');return value.subfolder?value.subfolder+'/'+value.name:value.name;
 }
 async function upload(event, face=false) {
  if(busy())return;const files=Array.from(event.target.files), assetId=focusAsset;
@@ -182,8 +182,8 @@ $('shared_gpu').onchange=showMemorySettings;
 $('saveConfig').onclick=()=>action('settings',{config:{...Object.fromEntries(['base_url','text_model','vision_model','api_key_env','unload_url'].map(k=>[k,$(k).value])),shared_gpu:$('shared_gpu').checked}});
 $('upload').onchange=e=>upload(e);$('faceUpload').onchange=e=>upload(e,true);
 $('removeFace').onclick=()=>action('face',{asset_id:focusAsset,image:''});
-$('referenceImage').onclick=()=>enlarge(focused()?.image,focused()?.label+' · 原始参考图');
-$('faceImage').onclick=()=>enlarge(focused()?.face_image,focused()?.label+' · 头像三视图');
+$('referenceImage').onclick=()=>enlarge(focused()?.image,focused()?.label+' · Original Reference');
+$('faceImage').onclick=()=>enlarge(focused()?.face_image,focused()?.label+' · Facial Three-View Reference');
 $('closeImage').onclick=()=>$('imageDialog').close();
 $('viewer').onload=()=>{if(project)preview();};$('previsViewer').onload=()=>{if(project)showTake(viewTakeId||project.selected_take);};
 for(const id of ['rough','duration','shared_gpu','unload_url'])$(id).addEventListener('input',readiness);

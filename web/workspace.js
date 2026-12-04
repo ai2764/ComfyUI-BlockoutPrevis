@@ -3,7 +3,7 @@ app.registerExtension({name:'previs-director.workspace',beforeRegisterNodeDef(ty
 type.prototype.onNodeCreated=function(...args){created?.apply(this,args);const node=this;const frame=document.createElement('iframe');frame.src=new URL('./workbench.html',import.meta.url);Object.assign(frame.style,{width:'100%',height:'100%',border:'0'});
 const editors=new Set([frame.contentWindow]);
 const reference=node.widgets.find(w=>w.name==='project_id');if(reference){reference.computeSize=()=>[0,-4];reference.draw=()=>{};reference.type='hidden';}
-node.addWidget('button','打开完整工作区',null,()=>{const id=node.widgets.find(w=>w.name==='project_id').value;if(id){const opened=window.open(new URL('./workbench.html?project='+encodeURIComponent(id)+'&node_id='+node.id,import.meta.url),'_blank');if(opened)editors.add(opened);}},{serialize:false});
+node.addWidget('button','Open Full Workspace',null,()=>{const id=node.widgets.find(w=>w.name==='project_id').value;if(id){const opened=window.open(new URL('./workbench.html?project='+encodeURIComponent(id)+'&node_id='+node.id,import.meta.url),'_blank');if(opened)editors.add(opened);}},{serialize:false});
 node.addDOMWidget('Previs workbench','pd_workspace',frame,{serialize:false,getMinHeight:()=>650,getMaxHeight:()=>950});node.setSize([1120,820]);
 const receive=async e=>{
  if(e.origin!==location.origin||(e.source!==frame.contentWindow&&!editors.has(e.source)))return;

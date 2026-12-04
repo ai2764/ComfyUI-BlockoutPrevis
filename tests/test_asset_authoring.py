@@ -9,7 +9,7 @@ from pd_test.workbench_service import analyse
 class Client:
  def __init__(self):self.calls=[]
  def complete_json(self,stage,system,payload,**kwargs):
-  self.calls.append({'stage':stage,'image':kwargs.get('image_url'),'payload':payload})
+  self.calls.append({'stage':stage,'system':system,'image':kwargs.get('image_url'),'payload':payload})
   geometry={'size':[.42,1.82,.30],'head_size':.34} if payload.get('directions') else {}
   return {'value':kwargs['validate']({'description':'Observed woman','geometry':geometry}),'timing':{}}
 
@@ -19,6 +19,8 @@ class AuthoringTests(unittest.TestCase):
   first=analyse(a,c,'data:image/jpeg;base64,test');v=add_version(p,a['id'],first['value'],'vision');choose_version(p,a['id'],v['id'])
   second=analyse(a,c,None,'Keep the face direction clear')
   self.assertEqual(len(c.calls),2);self.assertIsNone(c.calls[1]['image'])
+  self.assertIn('in English',c.calls[0]['system'])
+  self.assertNotIn('in Chinese',c.calls[0]['system'])
   self.assertEqual(c.calls[1]['payload']['cached_analysis'],first['value'])
   self.assertEqual(second['value']['description'],first['value']['description'])
  def test_generated_but_unapproved_model_is_not_used(self):

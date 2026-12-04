@@ -18,10 +18,10 @@ def read(identifier):
  with LOCK:
   p=json.loads(project_path(identifier).read_text(encoding='utf8'));job=p.get('job') or {};error=None
   if job.get('status')=='running':
-   if job.get('server')!=SESSION:error='服务重启中断了任务，请重试。'
-   elif job.get('native_enqueued') and not native_job_present(job.get('comfy_prompt_id')):error='原生队列任务已被取消或结束，请重试。'
+   if job.get('server')!=SESSION:error='A service restart interrupted the task. Retry it.'
+   elif job.get('native_enqueued') and not native_job_present(job.get('comfy_prompt_id')):error='The native queue task was cancelled or ended. Retry it.'
   if error:
-   job.update(status='error',phase='未完成',error=error);job.pop('payload',None);p['revision']+=1;write(p)
+   job.update(status='error',phase='Incomplete',error=error);job.pop('payload',None);p['revision']+=1;write(p)
   return p
 
 def native_job_present(prompt_id):
@@ -56,9 +56,9 @@ def worker(p,operation,body,*,native=False):
    live['job']['phase']=text;write(live)
  if operation in ('analyse','retry'):
   import hashlib
-  a=asset(p,body['asset_id']);phase('读取图片并生成描述与模型' if operation=='analyse' else '复用读图结果调整模型')
+  a=asset(p,body['asset_id']);phase('Reading the image and generating its description and model' if operation=='analyse' else 'Reusing image analysis to revise the model')
   signature=hashlib.sha256(image_path(a['image']).read_bytes()).hexdigest()
-  if operation=='retry' and selected_version_hash(a,body.get('version_id'))!=signature:raise ValueError('图片内容已变化或版本不存在，请重新读图。')
+  if operation=='retry' and selected_version_hash(a,body.get('version_id'))!=signature:raise ValueError('The image changed or the version is missing. Analyze the image again.')
   with llm_phase(p['config'],native=native) as memory_events:
    result=analyse(a,client(p),image_url(a['image']) if operation=='analyse' else None,body.get('hint',''),source_version=body.get('version_id'))
   v=add_version(p,a['id'],result['value'],'vision' if operation=='analyse' else 'cached');v['timing']=result.get('timing')
@@ -67,7 +67,7 @@ def worker(p,operation,body,*,native=False):
   v['based_on']=body.get('version_id') if operation=='retry' else None
  elif operation=='generate':
   with llm_phase(p['config'],native=native) as memory_events:take=generate(p,client(p),p['config'],phase)
-  take['memory_events']=memory_events;phase('按固定时间步渲染预演')
+  take['memory_events']=memory_events;phase('Rendering previs at fixed time steps')
   import folder_paths
   sub='previs-director/'+p['id'];render_guide(take,Path(folder_paths.get_output_directory())/sub)
   take['file']={'filename':take['id']+'.mp4','subfolder':sub,'type':'output'};p['takes'].append(take);p['selected_take']=take['id']
@@ -82,13 +82,13 @@ def worker(p,operation,body,*,native=False):
  elif operation=='write_prompt':
   from .h3_bridge import PDH3Inputs
   from .h3_actions import accept_prompt
-  phase('根据当前预演生成 H3 提示词')
+  phase('Writing an H3 prompt for the current previs')
   snapshot=copy.deepcopy(p);snapshot['job']=None;snapshot.pop('h3_prompt',None)
   result=PDH3Inputs().write(json.dumps(snapshot),0,native=native)
   accept_prompt(snapshot,json.loads(result['result'][0]),'llm')
   p['h3_prompt']=snapshot['h3_prompt']
  else:raise ValueError('Unknown job.')
- p['job'].update(status='done',phase='完成',seconds=round(time.perf_counter()-started,2));return p
+ p['job'].update(status='done',phase='Complete',seconds=round(time.perf_counter()-started,2));return p
 def selected_version_hash(a,version=None):return next((v.get('image_sha256') for v in a['versions'] if v['id']==(version or a['selected_version'])),None)
 
 def save_job(result,job_id):
@@ -103,7 +103,7 @@ def fail_job(project_id,job_id,error):
  with LOCK:
   live=read(project_id)
   if not live.get('job') or live['job']['id']!=job_id or live['job']['status']!='running' or live['job'].get('server')!=SESSION:return
-  live['job'].update(status='error',phase='未完成',error=str(error));live['job'].pop('payload',None)
+  live['job'].update(status='error',phase='Incomplete',error=str(error));live['job'].pop('payload',None)
   live['revision']+=1;write(live)
 
 async def run_job(p,operation,body):
@@ -144,16 +144,16 @@ async def submit_h3(identifier,body):
  from server import PromptServer
  with LOCK:
   p=read(identifier)
-  if p['revision']!=body.get('revision'):raise ValueError('工作区已更新，请刷新后重试。')
-  if busy(p):raise ValueError('请等待当前任务完成。')
-  if any(j['status'] in ('queued','running') for j in p.get('h3_jobs',[])):raise ValueError('请等待已提交的视频任务完成。')
+  if p['revision']!=body.get('revision'):raise ValueError('The workspace changed. Refresh and retry.')
+  if busy(p):raise ValueError('Wait for the current task to finish.')
+  if any(j['status'] in ('queued','running') for j in p.get('h3_jobs',[])):raise ValueError('Wait for the submitted video task to finish.')
   prompt,outputs,snapshot=prepare_submission(p,body['prompt'],body['node_id'])
  prompt_id=str(uuid.uuid4());valid=await execution.validate_prompt(prompt_id,prompt,None)
- if not valid[0]:raise ValueError('H3 工作流连接不完整：'+str(valid[1])[:1800])
+ if not valid[0]:raise ValueError('Incomplete H3 workflow connections: '+str(valid[1])[:1800])
  server=PromptServer.instance
  with LOCK:
   live=read(identifier)
-  if live['revision']!=p['revision']:raise ValueError('校验期间工作区发生变化，请重新提交。')
+  if live['revision']!=p['revision']:raise ValueError('The workspace changed during validation. Submit again.')
   receipt={'id':prompt_id,'status':'queued','queued_at':time.time(),'output_node_ids':outputs,'outputs':[],**snapshot}
   live['h3_jobs']=(live.get('h3_jobs',[])+[receipt])[-30:];live['revision']+=1;write(live)
   number=server.number;server.number+=1
@@ -186,7 +186,7 @@ def register_routes():
    with LOCK:
     p=read(request.match_info['id']);identifier=request.match_info['job_id']
     job=next((j for j in p.get('h3_jobs',[]) if j['id']==identifier),None)
-    if not job:raise ValueError('此工作区没有该视频任务。')
+    if not job:raise ValueError('This video task does not belong to the workspace.')
     queue=PromptServer.instance.prompt_queue;history=queue.get_history(identifier).get(identifier)
     running,pending=queue.get_current_queue();refresh_generation(job,history,running,pending);write(p)
    return web.json_response(job)
@@ -198,8 +198,8 @@ def register_routes():
    if op=='submit_h3':return web.json_response(await submit_h3(request.match_info['id'],b))
    with LOCK:
     p=read(request.match_info['id'])
-    if p['revision']!=b.get('revision'):return web.json_response({'error':'工作区已更新，请刷新后重试。'},status=409)
-    if busy(p):raise ValueError('等待当前任务完成后再修改。')
+    if p['revision']!=b.get('revision'):return web.json_response({'error':'The workspace changed. Refresh and retry.'},status=409)
+    if busy(p):raise ValueError('Wait for the current task to finish before editing.')
     if op=='settings':
      config=copy.deepcopy(p['config'])
      for k in ['base_url','text_model','vision_model','api_key_env','timeout_s','shared_gpu','unload_url']:
@@ -208,13 +208,13 @@ def register_routes():
     elif op=='shot':
      set_description(p,b.get('description',b.get('rough')))
      duration=float(b.get('duration',10))
-     if not 2<=duration<=14.3:raise ValueError('时长范围为 2–14.3 秒。')
+     if not 2<=duration<=14.3:raise ValueError('Duration must be between 2 and 14.3 seconds.')
      p['duration']=duration
     elif op=='add':image_path(b['image']);add_asset(p,str(b.get('label','')),b['type'],b['image'])
     elif op=='select':choose_version(p,b['asset_id'],b['version_id'])
     elif op=='face':
      a=asset(p,b['asset_id'])
-     if a['type']!='person':raise ValueError('只有人物资产可绑定头像三视图。')
+     if a['type']!='person':raise ValueError('Only person assets can have a separate facial reference.')
      name=str(b.get('image',''))
      if name:
       path=image_path(name)
@@ -240,7 +240,7 @@ def register_routes():
       from .manual_camera import camera_take
       camera_take(p,b['take_id'],b['camera'])
      if op!='manual_camera' and validate_policy(p['config']):
-      p['job']['phase']='等待原生队列执行';p['job']['payload']={'operation':op,'body':copy.deepcopy(b)}
+      p['job']['phase']='Waiting for the native queue';p['job']['payload']={'operation':op,'body':copy.deepcopy(b)}
       p['job']['comfy_prompt_id']=str(uuid.UUID(p['job']['id']))
     else:raise ValueError('Unknown action.')
     p['revision']+=1;write(p)

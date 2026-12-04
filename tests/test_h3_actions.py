@@ -26,7 +26,7 @@ class PromptActionsTests(unittest.TestCase):
   value['summary']='mutated';self.assertNotEqual(actions.accepted_prompt(p)['summary'],'mutated')
  def test_changed_face_invalidates_prompt_even_without_rebuilding_guide(self):
   p=project();actions.accept_prompt(p,sections(),'llm');p['assets'][0].update(face_image='face.png',face_image_sha256='f'*64)
-  with self.assertRaisesRegex(ValueError,'重新|current|stale'):actions.accepted_prompt(p)
+  with self.assertRaisesRegex(ValueError,'current|stale'):actions.accepted_prompt(p)
   with self.assertRaises(ValueError):actions.edit_prompt(p,sections())
  def test_old_description_and_bad_picture_binding_are_rejected(self):
   p=project();actions.accept_prompt(p,sections(),'llm');p['rough']='Walk away'

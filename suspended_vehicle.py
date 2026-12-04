@@ -29,7 +29,7 @@ def is_suspended(analysis):
 def template_requested(hint):
  # This is an explicit tool selection in the existing modeling-directions field,
  # not an image classifier or automatic recovery from failed freeform output.
- return bool(re.match(r'^\s*(?:use\s+(?:the\s+)?suspended[_ ]vehicle\b|use\s+(?:the\s+)?connected\s+cable-car\s+template\b|use\s+a\s+suspended-vehicle\s+template\b|\[tool:suspended_vehicle\]|使用(?:吊挂组合|悬挂车辆|缆车)模板)',hint,re.I))
+ return bool(re.match(r'^\s*(?:use\s+(?:the\s+)?suspended[_ ]vehicle\b|use\s+(?:the\s+)?connected\s+cable-car\s+template\b|use\s+a\s+suspended-vehicle\s+template\b|\[tool:suspended_vehicle\]|\u4f7f\u7528(?:\u540a\u6302\u7ec4\u5408|\u60ac\u6302\u8f66\u8f86|\u7f06\u8f66)\u6a21\u677f)',hint,re.I))
 
 def validate_parameters(g):
  required={'kind','cab_size','hanger_drop','wheel_radius','wheel_width','wheelbase','cable','clearance','cabin_color','background'}

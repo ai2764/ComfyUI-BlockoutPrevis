@@ -17,7 +17,7 @@ def analyse(a,client,image_url=None,hint='',source_version=None):
  old=next((v for v in a['versions'] if v['id']==source_version),None) if source_version else selected(a)
  cached=image_url is None
  if cached and not old:raise ValueError('Read the image before retrying its model.')
- schema='''Return {description:string,geometry:object}. Describe observed identity/appearance in Chinese.
+ schema='''Return {description:string,geometry:object}. Describe observed identity/appearance in English.
 For person without explicit modeling directions: geometry={} (the fixed tool creates a colored box, spherical head and eyes/nose).
 For person WITH explicit modeling directions: geometry={size:[body_width,total_height,body_depth],head_size:spherical_head_diameter}, in meters. Keep the box body, spherical head and +Z eyes/nose. Body width/depth 0.1..3m, total height 0.3..6m, head diameter 0.08..2.5m and less than 90% of total height. Defaults are size:[0.42,1.82,0.30],head_size:0.34. Return ALL these dimensions when changing a person. Reuse unchanged dimensions from cached_analysis; do not turn appearance, clothing or identity into detailed geometry. These primitives support proportions, not articulated poses or detailed meshes.
 For prop: geometry={kind:box|sphere|car|jar|tree|rockery|facade,color:"#rrggbb",size:[width,height,depth],yaw:0}.
@@ -33,9 +33,9 @@ Prop is centered at ground origin, front +Z. Respect modeling directions within 
  # New image reads support elevated/suspended 3D scenes. Cached legacy retries
  # keep their approved catalog contract rather than silently migrating versions.
  freeform=a['type'] in ('scene','prop') and (not cached or is_freeform(old['analysis']) or is_suspended(old['analysis']))
- if freeform:schema=SCENE_ANALYSIS_SCHEMA+'\nWrite the observed description in Chinese.'
+ if freeform:schema=SCENE_ANALYSIS_SCHEMA+'\nWrite the observed description in English.'
  requested=a['type']=='scene' and not cached and template_requested(hint)
- if requested:schema=SUSPENDED_ANALYSIS_SCHEMA+'\nExplicit selected tool: suspended_vehicle. Return geometry.kind=suspended_vehicle only. Write the observed description in Chinese.'
+ if requested:schema=SUSPENDED_ANALYSIS_SCHEMA+'\nExplicit selected tool: suspended_vehicle. Return geometry.kind=suspended_vehicle only. Write the observed description in English.'
  if a['type']=='scene' and cached and is_suspended(old['analysis']):schema=SUSPENDED_ANALYSIS_SCHEMA+'\nRetain geometry.kind=suspended_vehicle. Reuse the cached description exactly.'
  if a['type']=='scene':
   schema+='\n'+SCENE_DESCRIPTION_CONTRACT
@@ -69,7 +69,7 @@ def generate(project,client,config,phase):
  failure='';layout=None;shots=None
  from .nodes import LAYOUT_SCHEMA
  for attempt in range(2):
-  phase('规划站位' if not attempt else '根据检查结果修正计划')
+  phase('Planning blocking' if not attempt else 'Revising the plan using validation results')
   system='''Return ONLY a top-level object {scope:"both",layout:LAYOUT_OBJECT,camera_brief:string}.
 LAYOUT_OBJECT follows the NESTED layout schema below; do not return layout fields at the top level. Always supply the complete layout.
 Use exactly the selected person IDs/colors. Catalog scene landmarks are immutable; do NOT duplicate them in props. Place each selected independent prop using its exact ID with pos:[x,z] and yaw; its geometry is fixed. No unselected actors or new props.
@@ -100,7 +100,7 @@ Nested layout schema (only the value of the layout member): '''+LAYOUT_SCHEMA.re
   result=client.complete_json('pd_workspace_plan',system,{'assets':data,'description':project['rough'],'duration':project['duration'],'repair':failure},validate=validate,max_tokens=3600)
   layout=result['value']['layout'];report=check_layout(layout)
   if report['errors']:failure=json.dumps(report);continue
-  phase('规划摄影机')
+  phase('Planning the camera')
   targets=['group']+[a['id'] for a in layout['actors']]+[p['id'] for p in layout.get('props',[])]
   def validate_shots(value):
    value['layout_hash']=fingerprint(layout);compiled,checked=compile_camera(layout,value)
@@ -118,7 +118,7 @@ If validation supplies camera_samples, adjust angle/elevation/framing/target tim
   camera,cr=compile_camera(layout,shots);report['errors']+=cr['errors'];report['warnings']+=cr['warnings'];report['valid']=not report['errors']
   if report['valid']:return {'id':uid(),'basis':basis(project),'asset_basis':fingerprint(data),'intent':{'description':project['rough'],'rough':project['rough'],'refinements':[],'asset_versions':[(a['id'],a['selected_version']) for a in project['assets'] if a['enabled']]},'layout':layout,'shots':shots,'asset':compile_asset(layout),'camera':camera,'report':report}
   failure=json.dumps(report)
- raise ValueError('计划未通过检查：'+failure)
+ raise ValueError('Plan validation failed: '+failure)
 
 def render_guide(take,directory):
  directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)

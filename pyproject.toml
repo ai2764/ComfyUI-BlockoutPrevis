@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-previs-director"
-version = "0.2.0"
+version = "0.2.1"
 description = "Staged local-LLM blocking, semantic camera planning and deterministic previs"
 readme = "README.md"
 license = { file = "LICENSE" }

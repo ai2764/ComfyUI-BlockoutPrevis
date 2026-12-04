@@ -61,8 +61,8 @@ def description_text(project):
  return '\n\n'.join([project.get('rough','')]+[str(t) for t in project.get('refinements',[]) if t]).strip()
 
 def set_description(project,text):
- if not isinstance(text,str) or not text.strip():raise ValueError('请输入完整镜头描述。')
- if len(text)>8000:raise ValueError('镜头描述最多 8000 字符，请缩短后重试；不会截断提交。')
+ if not isinstance(text,str) or not text.strip():raise ValueError('Enter the full shot description.')
+ if len(text)>8000:raise ValueError('The shot description must be at most 8000 characters. Shorten it and retry; submissions are never truncated.')
  project['rough']=text;project['refinements']=[]
 def basis(project):
  return fingerprint({'assets':[(a['id'],a['selected_version']) for a in project['assets'] if a['enabled']], 'rough':project['rough'],'duration':float(project.get('duration',10)),'refinements':project['refinements']})
